@@ -16,8 +16,8 @@ const ShopPage = () => {
 
     const tempProducts = products.filter(
       (p) =>
-        p.name.toLowerCase().includes(lowerQuery) ||
-        p.category.toLowerCase().includes(lowerQuery)
+        (p.name && p.name.toLowerCase().includes(lowerQuery)) ||
+        (p.category && p.category.toLowerCase().includes(lowerQuery))
     );
 
     setFilteredProducts(tempProducts);

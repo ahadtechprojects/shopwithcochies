@@ -3,7 +3,14 @@ import React, { useContext, useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import products from "../data/products";
 import { CartContext } from "../context/CartContext";
-import { FaFacebookF, FaInstagram, FaTiktok, FaTelegramPlane } from "react-icons/fa";
+import {
+  FaFacebookF,
+  FaInstagram,
+  FaTiktok,
+  FaTelegramPlane,
+  FaLink,
+} from "react-icons/fa";
+import { toast } from "react-toastify";
 
 const ProductDetailsPage = () => {
   const { id } = useParams();
@@ -17,26 +24,51 @@ const ProductDetailsPage = () => {
   const [userRating, setUserRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
 
+  // Build sharable product link (works with HashRouter)
+  const productUrl = `${window.location.origin}${window.location.pathname}#/product/${product?.id}`;
+
   useEffect(() => {
-    const savedReviews = JSON.parse(localStorage.getItem(`reviews_${product.id}`)) || [];
+    if (!product) return;
+
+    const savedReviews =
+      JSON.parse(localStorage.getItem(`reviews_${product.id}`)) || [];
     setReviews(savedReviews);
 
     // Reflect quantity if already in cart
     const cartItem = cartItems.find((item) => item.id === product.id);
     if (cartItem) setQuantity(cartItem.quantity);
-  }, [product.id, cartItems]);
+  }, [product?.id, cartItems]);
 
-  const nextImage = () => setCurrentImage((prev) => (prev + 1) % product.images.length);
-  const prevImage = () => setCurrentImage((prev) => (prev - 1 + product.images.length) % product.images.length);
+  const nextImage = () =>
+    setCurrentImage((prev) => (prev + 1) % product.images.length);
+  const prevImage = () =>
+    setCurrentImage(
+      (prev) => (prev - 1 + product.images.length) % product.images.length
+    );
 
+  // ✅ Submit review
   const submitReview = () => {
     if (reviewText && userRating > 0) {
-      const newReviews = [...reviews, { text: reviewText, rating: userRating }];
+      const newReview = {
+        text: reviewText,
+        rating: userRating,
+        date: new Date().toLocaleString(),
+      };
+      const newReviews = [...reviews, newReview];
       setReviews(newReviews);
       localStorage.setItem(`reviews_${product.id}`, JSON.stringify(newReviews));
       setReviewText("");
       setUserRating(0);
+      toast.success("Review submitted successfully!");
+    } else {
+      toast.error("Please add a comment and select a rating.");
     }
+  };
+
+  // ✅ Copy link with toast
+  const copyLink = () => {
+    navigator.clipboard.writeText(productUrl);
+    toast.info("Product link copied to clipboard!");
   };
 
   if (!product) {
@@ -46,8 +78,10 @@ const ProductDetailsPage = () => {
   return (
     <div className="max-w-6xl mx-auto p-6">
       <div className="mb-6 text-sm text-gray-600">
-        <Link to="/" className="hover:underline">Home</Link> /{" "}
-        <span>{product.category}</span>
+        <Link to="/" className="hover:underline">
+          Home
+        </Link>{" "}
+        / <span>{product.category}</span>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -91,20 +125,27 @@ const ProductDetailsPage = () => {
               <span className="text-red-600 font-medium">Out of Stock</span>
             )}
           </p>
+
+          {/* Rating Stars */}
           <div className="flex mb-2 mt-2">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <button
-                  key={star}
-                  type="button"
-                  onClick={() => setUserRating(star)}
-                  onMouseEnter={() => setHoverRating(star)}
-                  onMouseLeave={() => setHoverRating(0)}
-                  className={`text-2xl ${star <= (hoverRating || userRating) ? "text-yellow-400" : "text-gray-300"} focus:outline-none`}
-                >
-                  ★
-                </button>
-              ))}
-            </div>
+            {[1, 2, 3, 4, 5].map((star) => (
+              <button
+                key={star}
+                type="button"
+                onClick={() => setUserRating(star)}
+                onMouseEnter={() => setHoverRating(star)}
+                onMouseLeave={() => setHoverRating(0)}
+                className={`text-2xl ${
+                  star <= (hoverRating || userRating)
+                    ? "text-yellow-400"
+                    : "text-gray-300"
+                } focus:outline-none`}
+              >
+                ★
+              </button>
+            ))}
+          </div>
+
           <p className="text-gray-700 mb-6">{product.description}</p>
 
           {/* Quantity Selector */}
@@ -147,19 +188,52 @@ const ProductDetailsPage = () => {
           {/* Share Links */}
           <div className="mt-8">
             <p className="font-medium mb-2">Share:</p>
-            <div className="flex gap-4 text-xl text-gray-700">
-              <a href={`https://facebook.com/sharer/sharer.php?u=${window.location.href}`} target="_blank" rel="noreferrer">
+            <div className="flex gap-4 text-xl text-gray-700 items-center">
+              <a
+                href={`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(
+                  productUrl
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <FaFacebookF />
               </a>
-              <a href={`https://instagram.com`} target="_blank" rel="noreferrer">
+              <a
+                href={`https://instagram.com/?url=${encodeURIComponent(
+                  productUrl
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <FaInstagram />
               </a>
-              <a href={`https://tiktok.com`} target="_blank" rel="noreferrer">
+              <a
+                href={`https://www.tiktok.com/share?url=${encodeURIComponent(
+                  productUrl
+                )}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <FaTiktok />
               </a>
-              <a href={`https://t.me/share/url?url=${window.location.href}`} target="_blank" rel="noreferrer">
+              <a
+                href={`https://t.me/share/url?url=${encodeURIComponent(
+                  productUrl
+                )}&text=${encodeURIComponent(product.name)}`}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <FaTelegramPlane />
               </a>
+
+              {/* Copy Link */}
+              <button
+                onClick={copyLink}
+                className="ml-2 text-gray-700 hover:text-black transition"
+                title="Copy link"
+              >
+                <FaLink />
+              </button>
             </div>
           </div>
 
@@ -181,21 +255,29 @@ const ProductDetailsPage = () => {
             </button>
 
             {reviews.length > 0 && (
-              <div className="mt-4">
-                <h3 className="font-semibold mb-2">Reviews:</h3>
+              <div className="mt-6">
+                <h3 className="font-semibold mb-4">Customer Reviews:</h3>
                 {reviews.map((r, idx) => (
-                  <div key={idx} className="border-b py-2">
-                    <div className="flex items-center mb-1">
+                  <div
+                    key={idx}
+                    className="border-b py-3 flex flex-col gap-1 text-sm"
+                  >
+                    <div className="flex items-center">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <span
                           key={star}
-                          className={`text-lg ${star <= r.rating ? "text-yellow-400" : "text-gray-300"}`}
+                          className={`text-lg ${
+                            star <= r.rating
+                              ? "text-yellow-400"
+                              : "text-gray-300"
+                          }`}
                         >
                           ★
                         </span>
                       ))}
                     </div>
-                    <p>{r.text}</p>
+                    <p className="text-gray-700">{r.text}</p>
+                    <span className="text-xs text-gray-500">{r.date}</span>
                   </div>
                 ))}
               </div>

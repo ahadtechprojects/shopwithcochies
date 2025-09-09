@@ -9,6 +9,9 @@ import AuthModal from "./AuthModal";
 import NigeriaFlag from "../assets/ngn.svg";
 import { toast } from "react-toastify";
 
+// 👉 import categories from your products
+import products from "../data/products";
+
 const Navbar = () => {
   const { cartCount } = useContext(CartContext);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -19,11 +22,14 @@ const Navbar = () => {
   const [authModalOpen, setAuthModalOpen] = useState(false);
 
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchCategory, setSearchCategory] = useState("");
 
   const menuRef = useRef();
   const searchRef = useRef();
   const navigate = useNavigate();
+
+  // Unique categories from products
+  const categories = [...new Set(products.map((p) => p.category))];
 
   // Close menus on outside click
   useEffect(() => {
@@ -42,6 +48,7 @@ const Navbar = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Firebase user session
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       if (currentUser) {
@@ -66,12 +73,30 @@ const Navbar = () => {
     setActiveTab("profile");
   };
 
+  // ✅ Search submit (fallback if Go button clicked)
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (searchQuery.trim() === "") return;
-    navigate(`/shop?category=${encodeURIComponent(searchQuery.trim())}`);
+
+    if (!searchCategory.trim()) {
+      navigate("/shop");
+    } else {
+      navigate(`/shop?category=${encodeURIComponent(searchCategory)}`);
+    }
+
     setSearchOpen(false);
-    setSearchQuery("");
+    setSearchCategory("");
+  };
+
+  // ✅ Auto-search when dropdown changes
+  const handleCategoryChange = (e) => {
+    const value = e.target.value;
+    setSearchCategory(value);
+
+    if (value) {
+      navigate(`/shop?category=${encodeURIComponent(value)}`);
+      setSearchOpen(false);
+      setSearchCategory("");
+    }
   };
 
   return (
@@ -84,7 +109,11 @@ const Navbar = () => {
         <div className="flex items-center space-x-4">
           {/* NGN */}
           <div className="flex items-center space-x-2">
-            <img src={NigeriaFlag} alt="Nigeria Flag" className="w-5 h-5 rounded-sm" />
+            <img
+              src={NigeriaFlag}
+              alt="Nigeria Flag"
+              className="w-5 h-5 rounded-sm"
+            />
             <span className="text-sm">NGN</span>
           </div>
 
@@ -102,14 +131,19 @@ const Navbar = () => {
                 onSubmit={handleSearchSubmit}
                 className="absolute right-0 mt-2 w-64 bg-white text-black rounded-lg shadow-lg p-2 z-50 flex items-center gap-2"
               >
-                <input
-                  type="text"
-                  placeholder="Search by category..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                <select
+                  value={searchCategory}
+                  onChange={handleCategoryChange} // ✅ auto-search here
                   className="flex-1 border px-2 py-1 rounded focus:outline-none focus:ring-2 focus:ring-red-600"
                   autoFocus
-                />
+                >
+                  <option value="">Select category</option>
+                  {categories.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
                 <button
                   type="submit"
                   className="bg-black text-white px-3 py-1 rounded hover:bg-gray-800 transition"
@@ -136,13 +170,21 @@ const Navbar = () => {
               <div className="absolute right-0 mt-2 w-64 bg-white text-black rounded-lg shadow-lg p-4 z-50 animate-fadeIn">
                 <div className="flex border-b mb-2">
                   <button
-                    className={`flex-1 py-1 ${activeTab === "profile" ? "border-b-2 border-black font-bold" : ""}`}
+                    className={`flex-1 py-1 ${
+                      activeTab === "profile"
+                        ? "border-b-2 border-black font-bold"
+                        : ""
+                    }`}
                     onClick={() => setActiveTab("profile")}
                   >
                     Profile
                   </button>
                   <button
-                    className={`flex-1 py-1 ${activeTab === "settings" ? "border-b-2 border-black font-bold" : ""}`}
+                    className={`flex-1 py-1 ${
+                      activeTab === "settings"
+                        ? "border-b-2 border-black font-bold"
+                        : ""
+                    }`}
                     onClick={() => setActiveTab("settings")}
                   >
                     Settings
@@ -151,11 +193,29 @@ const Navbar = () => {
 
                 {activeTab === "profile" && (
                   <div>
-                    <p><strong>Name:</strong> {fullName || "No name set"}</p>
-                    <p><strong>Email:</strong> {user.email}</p>
-                    <p><strong>Address:</strong> {address || "No address set"}</p>
-                    <Link to="/wishlist" onClick={() => setUserMenuOpen(false)} className="block mt-2 text-blue-500">My Wishlist</Link>
-                    <Link to="/orders" onClick={() => setUserMenuOpen(false)} className="block mt-2 text-blue-500">My Orders</Link>
+                    <p>
+                      <strong>Name:</strong> {fullName || "No name set"}
+                    </p>
+                    <p>
+                      <strong>Email:</strong> {user.email}
+                    </p>
+                    <p>
+                      <strong>Address:</strong> {address || "No address set"}
+                    </p>
+                    <Link
+                      to="/wishlist"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block mt-2 text-blue-500"
+                    >
+                      My Wishlist
+                    </Link>
+                    <Link
+                      to="/orders"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block mt-2 text-blue-500"
+                    >
+                      My Orders
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className="mt-4 w-full bg-red-500 text-white py-1 rounded"
@@ -212,7 +272,10 @@ const Navbar = () => {
       </nav>
 
       {/* Auth Modal */}
-      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+      />
     </>
   );
 };

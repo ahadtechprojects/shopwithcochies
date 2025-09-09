@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone, Send } from "lucide-react";
-import { FaFacebookF, FaInstagram, FaTelegramPlane, FaWhatsapp } from "react-icons/fa";
+import { FaFacebookF, FaInstagram, FaTelegramPlane, FaWhatsapp, FaTiktok } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { db } from "../firebase";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
@@ -136,6 +136,7 @@ const Footer = () => {
             <a href="#" className="hover:text-white"><FaInstagram className="w-5 h-5 text-red-500 hover:text-red-800" /></a>
             <a href="#" className="hover:text-white"><FaTelegramPlane className="w-5 h-5 text-blue-500 hover:text-blue-800" /></a>
             <a href="#" className="hover:text-white"><FaWhatsapp className="w-5 h-5 text-green-500 hover:text-green-800" /></a>
+            <a href="#" className="hover:text-white"><FaTiktok className="w-5 h-5 text-gray-400 hover:text-gray-800" /></a>
           </div>
         </div>
       </div>

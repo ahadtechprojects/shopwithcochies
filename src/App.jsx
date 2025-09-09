@@ -1,4 +1,10 @@
-import { HashRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import {
+  HashRouter as Router,
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from "react-router-dom"; // ✅ added Navigate
 import { useEffect, useState } from "react";
 import Navbar from "./components/Header";
 import Footer from "./components/Footer";
@@ -32,27 +38,34 @@ import PolicyPage from "./pages/PolicyPage";
 import AdminApp from "./admin/AdminApp";
 import { AdminAuthProvider } from "./admin/context/AdminAuthContext";
 
+// 404 Page
+import NotFound from "./pages/NotFound";
+
 function AppContent() {
   const location = useLocation();
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    const timer = setTimeout(() => setLoading(false), 2000);
+    const timer = setTimeout(() => setLoading(false), 500);
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
   if (loading) return <LoadingSpinner />;
 
   const isAdminRoute = location.pathname.startsWith("/admin");
+  const isNotFoundRoute = location.pathname === "/404";
 
   return (
     <>
-      {!isAdminRoute && <Navbar />}
+      {!isAdminRoute && !isNotFoundRoute && <Navbar />}
 
       <Routes>
+        {/* Redirect root "/" to "/shop" */}
+        <Route path="/" element={<Navigate to="/shop" replace />} />
+
         {/* Main Pages */}
-        <Route path="/" element={<ShopPage />} />
+        <Route path="/shop" element={<ShopPage />} />
         <Route path="/product/:id" element={<ProductDetailsPage />} />
         <Route path="/cart" element={<CartPage />} />
         <Route
@@ -89,11 +102,12 @@ function AppContent() {
           }
         />
 
-        {/* Catch All */}
-        <Route path="*" element={<div className="text-center p-6">Page not found</div>} />
+        {/* 404 Route */}
+        <Route path="/404" element={<NotFound />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
 
-      {!isAdminRoute && <Footer />}
+      {!isAdminRoute && !isNotFoundRoute && <Footer />}
     </>
   );
 }
