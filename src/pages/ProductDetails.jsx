@@ -88,7 +88,7 @@ const ProductDetailsPage = () => {
         {/* Image Gallery */}
         <div className="relative">
           <img
-            src={product.images[currentImage]}
+            src={`${import.meta.env.BASE_URL}${product.images[currentImage].replace(/^\//, '')}`}
             alt={product.name}
             className="w-full h-[450px] object-contain rounded-lg shadow"
           />

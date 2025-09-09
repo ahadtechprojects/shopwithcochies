@@ -1,4 +1,3 @@
-// src/pages/CheckoutPage.jsx
 import React, { useState, useContext, Fragment } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { PaystackButton } from "react-paystack";

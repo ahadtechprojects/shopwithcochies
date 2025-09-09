@@ -1,4 +1,3 @@
-// src/pages/CartPage.jsx
 import React, { useContext, useState } from "react";
 import { CartContext } from "../context/CartContext";
 import { Link, useNavigate } from "react-router-dom";

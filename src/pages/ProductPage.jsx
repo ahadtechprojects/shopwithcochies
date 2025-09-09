@@ -1,4 +1,3 @@
-// src/pages/ProductsPage.jsx
 import React, { useContext } from "react";
 import ProductCard from "../components/ProductCard";
 import { ProductsContext } from "../context/ProductsContext";

@@ -1,4 +1,3 @@
-// src/pages/UserOrdersPage.jsx
 import React, { useEffect, useState } from "react";
 import { db, auth } from "../firebase";
 import { collection, query, where, orderBy, getDocs } from "firebase/firestore";

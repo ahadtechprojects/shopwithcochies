@@ -1,4 +1,3 @@
-// src/pages/PolicyPage.jsx
 import React from "react";
 
 const PolicyPage = () => {

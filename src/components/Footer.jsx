@@ -1,4 +1,3 @@
-// src/components/Footer.jsx
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone, Send } from "lucide-react";

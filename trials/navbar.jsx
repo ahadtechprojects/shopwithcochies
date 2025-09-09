@@ -1,4 +1,3 @@
-// src/components/Navbar.jsx
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { CartContext } from "../context/CartContext";
 import { ShoppingCart, Search, User } from "lucide-react";

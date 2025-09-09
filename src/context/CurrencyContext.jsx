@@ -1,4 +1,3 @@
-// src/context/CurrencyContext.jsx
 import React, { createContext, useState } from "react";
 
 export const CurrencyContext = createContext();

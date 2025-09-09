@@ -1,4 +1,3 @@
-// src/pages/ContactPage.jsx
 import React, { useState } from "react";
 import { toast } from "react-toastify";
 import { Mail, Phone } from "lucide-react";

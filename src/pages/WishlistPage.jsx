@@ -1,4 +1,3 @@
-// src/pages/WishlistPage.jsx
 import React, { useContext, useState } from "react";
 import { WishlistContext } from "../context/WishlistContext";
 import { FaHeart } from "react-icons/fa";

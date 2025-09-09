@@ -1,4 +1,3 @@
-// src/components/SearchFilter.jsx
 import React, { useEffect, useMemo, useState } from "react";
 import products from "../data/products";
 import { useNavigate } from "react-router-dom";

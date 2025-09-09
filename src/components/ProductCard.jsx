@@ -57,7 +57,7 @@ const ProductCard = ({ product }) => {
       {/* Product Image */}
       <Link to={`/product/${product.id}`} className="block bg-white">
         <img
-          src={product.images[0]}
+          src={`${import.meta.env.BASE_URL}${product.images[0].replace(/^\//, '')}`}
           alt={product.name}
           className="w-full h-40 object-contain p-3"
         />

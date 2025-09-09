@@ -1,4 +1,3 @@
-// src/pages/ReturnsPage.jsx
 import React from "react";
 
 const ReturnsPage = () => {

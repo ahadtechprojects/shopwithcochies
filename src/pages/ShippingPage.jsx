@@ -1,4 +1,3 @@
-// src/pages/ShippingPage.jsx
 import React from "react";
 
 const ShippingPage = () => {
